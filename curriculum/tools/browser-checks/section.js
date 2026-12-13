@@ -35,6 +35,26 @@ module.exports = async function (h) {
     return { ctx, page };
   }
 
+  await group('wrapping long commands on a phone does not change the clipboard or output', async () => {
+    const { ctx, page } = await freshWithClipboard();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(url('02-gitops/02-argocd.html'));
+    const block = page.locator('.exercise .cb').first();
+    const pre = block.locator('pre').first();
+    const command = await pre.textContent();
+    const wrap = block.locator('.wrap-btn');
+    assert(await pre.evaluate(e => e.scrollWidth > e.clientWidth), 'commands scroll horizontally by default');
+    await wrap.click();
+    await block.locator('summary').click();
+    assert(await block.locator('pre').evaluateAll(nodes => nodes.every(e => e.scrollWidth <= e.clientWidth)),
+      'the command and its output both fit when wrapped');
+    await block.locator('.copy-btn').click();
+    assert(await page.evaluate(() => window.__copied[0]) === command, 'copy keeps the original line breaks');
+    await wrap.click();
+    assert(await pre.evaluate(e => e.scrollWidth > e.clientWidth), 'turning wrap off restores scrolling');
+    await ctx.close();
+  });
+
   /* 1. the copy button copies the block, whole */
   await group('the code-block copy button copies the block', async () => {
     const { ctx, page } = await freshWithClipboard();
