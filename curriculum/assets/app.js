@@ -287,7 +287,6 @@
       (p.cur ? '<path class="cur" d="' + p.cur + '"/>' : "") +
       "</svg>";
   }
-  /* Rewrite the wave in place so the load reveal animation does not replay. */
   function traceRefresh() {
     var tr = document.querySelector(".topbar .trace");
     if (!tr) return;
@@ -330,11 +329,12 @@
           '<path class="l1" d="M12 2.6 20.4 7 12 11.4 3.6 7z"/>' +
         '</g>' +
       '</svg>' +
-      '<span class="word">CNPE</span><span class="sub">study console</span>');
+      '<span class="word">CNPE</span>');
     logo.href = href("index.html");
     inner.appendChild(logo);
 
-    var crumbs = el("div", "crumbs");
+    var crumbs = el("nav", "crumbs");
+    crumbs.setAttribute("aria-label", "Breadcrumb");
     if (entry) {
       crumbs.innerHTML =
         '<span class="sep">/</span><a href="' + href("index.html") + '">' + (d ? "Domain " + d.n : /^EX/.test(entry.id) ? "Exam" : "Practice") + "</a>" +
@@ -352,6 +352,7 @@
         '<path d="M10.4 10.4 14 14" stroke-width="1.8"/>' +
       '</svg><span>Jump to section…</span><span class="k">/</span>');
     sb.type = "button";
+    sb.setAttribute("aria-label", "Jump to section (/)");
     sb.addEventListener("click", openPalette);
     inner.appendChild(sb);
 
@@ -493,7 +494,24 @@
       cb.setAttribute("data-built", "1");
       var lang = cb.getAttribute("data-lang") || "text";
       var code = cb.querySelector("code");
-      var bar = el("div", "cb-bar", "<span>" + lang + '</span><span class="spacer"></span>');
+      var icon = lang === "bash" ? '<path d="m3 5 6 6-6 6m9 1h9"/>' :
+        '<path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/>';
+      var bar = el("div", "cb-bar",
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">' + icon + "</svg>" +
+        "<span>" + lang + '</span><span class="spacer"></span>');
+      // Keep line numbers outside the selectable and copied command.
+      var lines = code.textContent.split("\n");
+      if (lines.length > 1) {
+        code.parentElement.setAttribute("data-lines", lines.map(function (_, i) { return i + 1; }).join("\n"));
+      }
+      var wrap = el("button", "wrap-btn", "Wrap");
+      wrap.type = "button";
+      wrap.setAttribute("aria-pressed", "false");
+      wrap.addEventListener("click", function () {
+        wrap.setAttribute("aria-pressed", String(cb.classList.toggle("wrapped")));
+      });
+      bar.appendChild(wrap);
       var btn = el("button", "copy-btn", "copy");
       btn.type = "button";
       btn.addEventListener("click", function (e) {

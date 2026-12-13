@@ -38,10 +38,12 @@ module.exports = async function (h) {
         await page.waitForSelector('.gm-stage > canvas');
         const palette = await page.evaluate(() => ({
           root: getComputedStyle(document.documentElement).getPropertyValue('--ink'),
+          shell: getComputedStyle(document.querySelector('.quest-layout')).getPropertyValue('--ink'),
           game: getComputedStyle(document.getElementById('game-app')).getPropertyValue('--ink'),
           name: document.getElementById('game-app').getAttribute('data-palette')
         }));
-        assert(palette.root === palette.game && palette.name === theme, tag + ': game windows match the shared study palette');
+        assert(palette.root === palette.shell && palette.name === theme, tag + ': Quest shell follows the study theme');
+        assert(palette.game.trim() === (theme === 'dark' ? '#0f1114' : '#f6f5f1'), tag + ': pixel art keeps its original palette');
         await page.evaluate(() => document.fonts.ready);
         const layout = await page.evaluate(() => {
           const game = document.getElementById('game-app').getBoundingClientRect();

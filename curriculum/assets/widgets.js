@@ -152,8 +152,8 @@
         '<div class="wstack">' +
           row("capacity", cap, cap, "", "4000m: the machine you pay for") +
           row("allocatable", st.alloc, cap, "dim", "3800m: minus kubelet, system and eviction reserves") +
-          row("requested", st.req, cap, "blue", st.req + "m: what the scheduler counts") +
-          row("used", st.use, cap, "green", st.use + "m: what the processes actually burn") +
+          row("requested", st.req, cap, "", st.req + "m: what the scheduler counts") +
+          row("used", st.use, cap, "used", st.use + "m: what the processes actually burn") +
         "</div>" +
         '<div class="wgrid">' +
           '<div class="wcell"><span class="wk">room for another pod</span>' +
@@ -457,8 +457,8 @@
       var band = svg("rect", { x: x(t0), y: top, width: x(t1) - x(t0), height: base - top, style: "fill: var(--accent)", opacity: .10 });
       g.appendChild(band);
       var d = pts.map(function (p, i) { return (i ? "L" : "M") + x(p.t) + " " + y(p.v); }).join(" ");
-      g.appendChild(svg("path", { d: d, fill: "none", style: "stroke: var(--ok)", "stroke-width": 2 }));
-      pts.forEach(function (p) { if (p.t % 5 === 0) g.appendChild(svg("circle", { cx: x(p.t), cy: y(p.v), r: 2.5, style: "fill: var(--ok)" })); });
+      g.appendChild(svg("path", { d: d, fill: "none", style: "stroke: var(--info)", "stroke-width": 2 }));
+      pts.forEach(function (p) { if (p.t % 5 === 0) g.appendChild(svg("circle", { cx: x(p.t), cy: y(p.v), r: 2.5, style: "fill: var(--info)" })); });
       var lbl = svg("text", { x: x(t0) + 6, y: top + 13, style: "fill: var(--accent)", "font-size": 11 });
       lbl.textContent = "[" + st.win + "m] window";
       g.appendChild(lbl);
